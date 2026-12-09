@@ -2416,6 +2416,6 @@ window.addEventListener('hashchange',render);
 render();
 }
 </script>
-<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){const t=document.getElementById("toast");if(t){t.textContent="Updated version ready — close and reopen AirMed PRO";t.style.display="block"}}})}}).catch(()=>{})}</script>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){let _rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_rl)return;_rl=true;location.reload()});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){const t=document.getElementById("toast");if(t){t.textContent="Updated version ready — close and reopen AirMed PRO";t.style.display="block"}}})}}).catch(()=>{})}</script>
 </body>
 </html>
