@@ -57,6 +57,7 @@ table.frt2 td,table.frt2 th{font-size:15px;padding:7px 8px}table.frt2 td:first-c
 @keyframes mbp{50%{filter:brightness(1.25)}}.mbpanel{background:#fff;color:#0b1a3c;border-radius:12px;margin-top:6px;padding:8px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}.mbit{display:flex;gap:8px;align-items:center;justify-content:space-between;border-left:5px solid #94a3b8;padding:8px;border-bottom:1px solid #e2e8f0;font-size:14px}.mbit.x{border-left-color:#dc2626;background:#fff1f2}.mbit.w{border-left-color:#d97706;background:#fffbeb}.mbit.i{border-left-color:#1d4ed8}.mbit small{color:#475569}.mbact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mbbtn{border:1px solid #cbd5e1;background:#fff;color:#0b1a3c;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}.mbbtn.ok{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}.mbrow .mbbtn{background:rgba(255,255,255,.2);color:#fff;border:0}.mbset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 4px;font-size:13px}.mbset select{font:inherit;padding:4px;border-radius:8px}.mbnote{font-size:12px;color:#64748b;margin:4px}
 .mbmute{background:rgba(255,255,255,.2);border:0;border-radius:10px;font-size:20px;line-height:1;padding:6px 8px;cursor:pointer}.mbmute.off{background:rgba(0,0,0,.35)}
+.exc{border:1px solid var(--line);border-left:5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}.exc.n{border-left-color:#16a34a}.exc.a{border-left-color:#dc2626;background:#fff7f7}.exc.na{border-left-color:#94a3b8;opacity:.8}.exh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.exh b{font-size:16px}.exn{color:#15803d;font-size:14px;margin-top:6px}.exc .pill{background:#fff;color:#334155;border:1px solid #cbd5e1}.exc .pill.on{background:#dc2626;color:#fff;border-color:#dc2626;font-weight:700}
 </style>
 </head>
 <body>
@@ -2351,6 +2352,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!
  if(a==='dism'&&x){S.mdism=S.mdism||{};S.mdism[x.k]=1}
  save();medBar();if(['give','held','vgive','refill'].includes(a)&&['#sched','#med','#vte','#dash'].includes(location.hash))keepY(render)},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#medbar'))return;if(t.dataset.mb==='tz'){S.tzDest=t.value;save();medBar()}if(t.dataset.mb==='snd'){S.mbSound=t.checked;save()}});
+
+
+/* ===== Physical examination — system-based checklist ===== */
+const EXS=[
+ ['gen','General appearance','สภาพทั่วไป','Alert, comfortable, not in distress',['Distressed','Pale','Diaphoretic','Cyanosed','Jaundiced','Dehydrated','Flushed / febrile','Cachectic']],
+ ['air','Airway','ทางเดินหายใจส่วนบน','Patent, speaking in full sentences',['Stridor','Snoring / partial obstruction','Secretions','Facial / airway trauma','ETT in situ','Tracheostomy','Predicted difficult airway']],
+ ['resp','Respiratory','ระบบหายใจ','Equal air entry, no added sounds, no respiratory distress',['Tachypnoea','Accessory muscle use','↓ Air entry left','↓ Air entry right','Wheeze','Crackles','Chest wall tenderness','Subcutaneous emphysema','Paradoxical movement','Chest drain in situ','Oxygen required']],
+ ['cvs','Cardiovascular','หัวใจและหลอดเลือด','Regular rhythm, warm peripheries, CRT <2 s, no murmur',['Tachycardia','Bradycardia','Irregular rhythm','CRT >2 s','Cool peripheries','Weak peripheral pulses','Murmur','Raised JVP','Peripheral oedema']],
+ ['abd','Abdomen','ช่องท้อง','Soft, non-tender, not distended, bowel sounds present',['Tender RUQ','Tender LUQ','Tender epigastric','Tender RLQ','Tender LLQ','Guarding','Rigidity','Distension','Absent bowel sounds','Surgical wound','Stoma','NG / PEG in situ']],
+ ['neu','Neurological','ระบบประสาท','GCS 15, oriented, pupils equal and reactive, moves all limbs, no focal deficit',['Reduced GCS','Confused / disoriented','Unequal pupils','Sluggish pupils','Weakness left','Weakness right','Speech deficit','Facial droop','Sensory deficit','Seizure activity','Spinal precautions']],
+ ['msk','Musculoskeletal / orthopaedic','กระดูกและกล้ามเนื้อ','No deformity, full range of movement',['Fracture — see note','Splint / cast','External fixator','Pelvic binder','Distal neurovascular compromise','Compartment concern','Non-weight-bearing','Spinal immobilisation']],
+ ['skin','Skin / wounds / pressure areas','ผิวหนัง แผล จุดกดทับ','Intact, no pressure injury',['Wound(s)','Dressing soiled / bleeding','Burns','Pressure injury','Bruising','Rash','Oedema']],
+ ['gu','Genitourinary','ทางเดินปัสสาวะ','Voiding normally',['Urinary catheter','Urinary retention','Haematuria','Reduced urine output','Incontinence']],
+ ['ent','Ears / sinuses / eyes (barotrauma)','หู ไซนัส ตา (ความดันอากาศ)','No URTI / sinus congestion, no recent eye or ear surgery',['URTI / sinus congestion','Otitis media','Recent middle-ear surgery','Intra-ocular gas (recent eye surgery)','Eye injury']],
+ ['psy','Mental state / behaviour','สภาพจิตใจ / พฤติกรรม','Calm, cooperative',['Anxious','Agitated','Psychotic features','Risk to self / others','Fear of flying','Intoxicated']]];
+const exD=()=>{S.exd=S.exd||{};return S.exd};
+const exSum=d=>{const ab=[],no=[],na=[];EXS.forEach(([k,en])=>{const x=d[k]||{};if(x.st==='A')ab.push(`${en}: ${[...(x.f||[]),x.t].filter(Boolean).join(', ')||'abnormal'}`);else if(x.st==='N')no.push(en);else if(x.st==='NA')na.push(en)});
+ return[ab.length?'ABNORMAL — '+ab.join('; '):'',no.length?`Normal: ${no.join(', ')}`:'',na.length?`Not assessed: ${na.join(', ')}`:''].filter(Boolean).join(' · ')};
+V.exam=()=>{const d=exD();const n=EXS.filter(s=>(d[s[0]]||{}).st).length,ab=EXS.filter(s=>(d[s[0]]||{}).st==='A').length;
+ const card=([k,en,th,norm,fs])=>{const x=d[k]||{};return `<div class="exc ${x.st==='A'?'a':x.st==='N'?'n':x.st==='NA'?'na':''}"><div class="exh"><b>${esc(L(en,th))}</b><div class="clb">${[['N',L('Normal','ปกติ'),'ok'],['A',L('Abnormal','ผิดปกติ'),'abn'],['NA',L('Not assessed','ไม่ได้ตรวจ'),'na']].map(o=>`<button class="cb ${x.st===o[0]?'on '+o[2]:''}" data-exs="${k}" data-s="${o[0]}">${o[1]}</button>`).join('')}</div></div>
+  ${x.st==='N'?`<div class="exn">✓ ${esc(norm)}</div>`:''}${x.st==='A'?`<div class="fchips">${fs.map(f=>`<button class="pill ${(x.f||[]).includes(f)?'on':''}" data-exf="${k}" data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div><input class="inp" style="margin-top:6px" data-ext="${k}" placeholder="${L('Details (side, size, site, value)…','รายละเอียด (ข้าง ขนาด ตำแหน่ง ค่า)…')}" value="${esc(x.t||'')}">`:''}</div>`};
+ const last=sortedLog().filter(e=>e.cat==='Physical exam').reverse();
+ const top=panel(L('Physical examination','ตรวจร่างกาย'),`${L('Assessed','ตรวจแล้ว')} ${n}/${EXS.length} · ${L('abnormal','ผิดปกติ')} ${ab}`,`<div style="grid-column:1/-1"><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${last.length&&last[0].d&&last[0].d.sys?`<button class="btn alt" data-exc="1">${L('Copy from last exam','คัดลอกจากการตรวจครั้งก่อน')}</button>`:''}<button class="btn alt" data-exr="1">${L('Mark remaining as normal','ระบบที่เหลือ = ปกติ')}</button><button class="btn alt" data-exclr="1">${L('Clear','ล้าง')}</button></div>${EXS.map(card).join('')}</div>
+  <label class="f">${L('Phase','ช่วงการขนส่ง')}<select class="inp" id="exph">${PHASES.map(p=>`<option ${p===lastPhase()?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label class="f">${L('Examined by','ผู้ตรวจ')}<input class="inp" id="exby" value="${esc(S.lastBy||'')}"></label>
+  <div style="grid-column:1/-1"><div class="flag" id="exprev">${esc(exSum(d))||L('Nothing selected yet.','ยังไม่ได้เลือก')}</div><button class="btn" data-exsave="1">${L('Save examination','บันทึกการตรวจ')}</button></div>`);
+ const hist=panel(L('Recent examinations','การตรวจล่าสุด'),'',`<div style="grid-column:1/-1">${last.slice(0,6).map(e=>`<div class="flag"><b>${esc(fmtDate(e.ts).slice(0,16))}</b> · ${esc(e.phase)}${e.by?` · ${esc(e.by)}`:''}<br>${esc(e.sum)}</div>`).join('')||`<p class="note">${L('No records yet.','ยังไม่มีบันทึก')}</p>`}</div>`);
+ return{html:top+hist,run:()=>{},after:()=>{}}};
+document.addEventListener('click',e=>{if(location.hash!=='#exam')return;const d=exD();let b;
+ if(b=e.target.closest('[data-exs]')){const k=b.dataset.exs,x=d[k]=d[k]||{};x.st=x.st===b.dataset.s?'':b.dataset.s;save();keepY(render);return}
+ if(b=e.target.closest('[data-exf]')){const x=d[b.dataset.exf];x.f=x.f||[];const f=b.dataset.f;x.f=x.f.includes(f)?x.f.filter(y=>y!==f):[...x.f,f];b.classList.toggle('on');save();$('#exprev').textContent=exSum(d);return}
+ if(b=e.target.closest('[data-exr]')){EXS.forEach(([k])=>{d[k]=d[k]||{};if(!d[k].st)d[k].st='N'});save();keepY(render);return}
+ if(b=e.target.closest('[data-exclr]')){S.exd={};save();keepY(render);return}
+ if(b=e.target.closest('[data-exc]')){const l=sortedLog().filter(x=>x.cat==='Physical exam'&&x.d&&x.d.sys).pop();if(l){S.exd=JSON.parse(JSON.stringify(l.d.sys));save();toast(L('Copied — review and change what is different','คัดลอกแล้ว — ตรวจและแก้เฉพาะที่เปลี่ยน'));keepY(render)}return}
+ if(b=e.target.closest('[data-exsave]')){const sum=exSum(d);if(!sum){toast(L('Select at least one system','เลือกอย่างน้อย 1 ระบบ'));return}const by=$('#exby').value.trim();if(by)S.lastBy=by;
+  const ab=EXS.filter(s=>(d[s[0]]||{}).st==='A').map(s=>`${s[1]}: ${[...(d[s[0]].f||[]),d[s[0]].t].filter(Boolean).join(', ')}`).join('; ');
+  addEntry('Physical exam',{sys:JSON.parse(JSON.stringify(d)),note:ab},sum,{phase:$('#exph').value,by});S.exd={};save();toast(L('Examination saved','บันทึกการตรวจแล้ว'));keepY(render)}});
+document.addEventListener('input',e=>{if(location.hash!=='#exam')return;const x=e.target;if(x.dataset.ext){const d=exD();d[x.dataset.ext].t=x.value;save();const p=$('#exprev');if(p)p.textContent=exSum(d)}});
 
 function render(){S.v._p=S.p;clearInterval(V._tm);const id=(location.hash||'#home').slice(1);const m=MODS.find(x=>x[0]===id);const app=$('#app');chip();
  if(!m||!V[id]){app.innerHTML=V.home();window.scrollTo(0,0);return}
